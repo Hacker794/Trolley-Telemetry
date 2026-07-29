@@ -1,59 +1,142 @@
 # Smart Trolley Telemetry Simulator
 
-## Project Overview
+## Overview
 
-This project simulates a fleet of smart shopping trolleys moving around a store.
+This project simulates a fleet of smart shopping trolleys moving around a store. Each trolley generates telemetry data showing its position, speed, direction, battery level and basket weight.
 
-Each trolley produces telemetry data showing its position, speed, direction, battery level and basket weight. The simulator can also steer a trolley towards a target position, detect low battery levels, store telemetry records and plot the routes followed by the trolley fleet.
-
-This telemetry simulator forms part of the wider Smart Shopping Assistant project. The shopping website represents the customer-facing part of the system, while this simulator represents the physical smart trolleys operating inside the store.
+The simulator is part of the wider Smart Shopping Assistant project. It represents the physical trolley system that could later connect to the existing Flask API and shopping website.
 
 ## Features
 
-The simulator includes:
-
-- A fleet of three smart trolleys
-- Random speed simulation
-- Changing basket weight
-- Battery level monitoring
-- Low-battery alerts below 20%
-- JSON telemetry output
-- Navigation towards the target `(6, 8)`
-- Telemetry storage in a JSONL file
+- Simulates three smart trolleys
+- Generates random trolley speeds
+- Updates each trolley's position
+- Simulates products being added to and removed from the basket
+- Tracks battery level
+- Produces low-battery warnings below 20%
+- Outputs telemetry as JSON
+- Stores telemetry in a JSONL file
+- Steers a trolley towards the target `(6, 8)`
+- Plots trolley paths on a 2D graph
 
 ## Technologies Used
 
-The project uses:
-
 - Python
 - JSON
-- Object-oriented programming
-- Mathematics
 - Matplotlib
+- Object-oriented programming
+- Navigation mathematics
 
-The following Python modules are imported:
-
-```python
-import random
-import json
-import math
-import matplotlib.pyplot as plt
-```
-
-## Project Structure
+## Project Files
 
 ```text
-Smart-Shopping-Assistant/
-│
+Trolley-Telemetry/
 ├── telemetry_simulator.py
+├── telemetry_data.jsonl
+├── fleet_paths.png
 └── README.md
 ```
 
-## How to Run the Project
+- `telemetry_simulator.py` contains the trolley simulation and navigation code.
+- `telemetry_data.jsonl` stores the generated telemetry records.
+- `fleet_paths.png` displays the routes followed by the trolleys.
+- `README.md` explains the project and how to run it.
 
-Open the Smart Shopping Assistant project folder in Visual Studio Code.
+## Telemetry Output
 
-Open the terminal and run:
+Each trolley produces data containing:
+
+- Trolley ID
+- X-position
+- Y-position
+- Speed
+- Heading
+- Battery level
+- Basket weight
+- Low-battery status
+
+Example:
+
+```json
+{
+  "id": 1,
+  "x": 2.4,
+  "y": 3.2,
+  "speed": 1.0,
+  "heading": 0.93,
+  "battery": 99.8,
+  "basket_kg": 1.45,
+  "low_battery": false
+}
+```
+
+## Navigation
+
+The trolley can navigate from the origin `(0, 0)` to the target `(6, 8)`.
+
+The distance to the target is calculated using `math.hypot()` and is equal to `10` units.
+
+The heading is calculated using `math.atan2()` and is approximately `53.1` degrees.
+
+The trolley updates its position after each movement and stops when it reaches the target.
+
+Expected final output:
+
+```json
+{
+  "id": 1,
+  "x": 6,
+  "y": 8,
+  "distance_remaining": 0,
+  "status": "arrived"
+}
+```
+
+## Telemetry Storage
+
+The generated telemetry is stored in:
+
+```text
+telemetry_data.jsonl
+```
+
+Each line contains one separate JSON telemetry record. This format is suitable for storing a continuous stream of trolley data.
+
+## Low-Battery Alert
+
+The simulator checks whether a trolley's battery is below 20%.
+
+When the battery is low, it displays a warning such as:
+
+```text
+WARNING: Trolley 0 has low battery: 19.4%
+```
+
+## Path Visualisation
+
+Matplotlib is used to plot the route followed by each trolley.
+
+The graph is saved as:
+
+```text
+fleet_paths.png
+```
+
+Each trolley has its own path on the graph.
+
+## Installation
+
+Python 3 is required.
+
+Install Matplotlib using:
+
+```bash
+python3 -m pip install matplotlib
+```
+
+## Running the Project
+
+Run the simulator from the VS Code terminal:
 
 ```bash
 python3 telemetry_simulator.py
@@ -65,34 +148,22 @@ On Windows, use:
 python telemetry_simulator.py
 ```
 
-The program will:
+The program will generate the telemetry, save it to a file, display low-battery alerts and create the trolley path graph.
 
-1. Create a trolley at the origin.
-2. Navigate the trolley towards `(6, 8)`.
-3. Print the position after each movement.
-4. Stop when the trolley reaches the target.
-5. Create a fleet of three trolleys.
-6. Generate JSON telemetry for each trolley.
-7. Store the telemetry in `telemetry_data.jsonl`.
-8. Print a warning when a battery is below 20%.
-9. Plot each trolley's route.
+## Testing
 
+Check that:
+
+- The telemetry contains position, speed, battery and basket weight.
+- The trolley reaches `(6, 8)` and changes its status to `arrived`.
+- The navigation stops after arrival.
+- A warning appears when battery is below 20%.
+- `telemetry_data.jsonl` is created.
+- `fleet_paths.png` is created.
 
 ## Connection to the Smart Shopping Assistant
 
-This simulator is connected to the wider Smart Shopping Assistant project.
-
-The Smart Shopping Assistant website allows customers to:
-
-- Search for products
-- Filter products
-- Receive product suggestions
-- Add products to a basket
-- View the basket total
-
-The telemetry simulator represents the physical smart trolley being used by the customer inside the store.
-
-The complete system could work like this:
+The simulator could connect to the existing Smart Shopping Assistant system like this:
 
 ```text
 Smart trolley
@@ -101,82 +172,31 @@ Telemetry data
       ↓
 Flask API
       ↓
-Render cloud service
+Render
       ↓
-Smart Shopping Assistant dashboard
+Smart Shopping Assistant
 ```
 
-The telemetry could allow store staff to monitor:
-
-- Trolley locations
-- Trolley speeds
-- Battery levels
-- Basket weights
-- Low-battery warnings
-- Routes followed around the store
-
-## Deployment
-
-The wider Smart Shopping Assistant project (Smart Shopping Assistant Repository) uses a Flask API deployed through Render.
-
-The Render start command is:
-
-```text
-gunicorn app:app --bind 0.0.0.0:$PORT
-```
-
-The Flask app reads the port provided by Render:
-
-```python
-import os
-
-if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port)
-```
-
-The telemetry simulator currently runs as a local Python simulation. Its data could later be sent to the existing Flask API and displayed on the deployed Smart Shopping Assistant website.
-
-## Responsible Use
-
-The simulator currently collects trolley information only. It does not collect customer names or other personal information.
-
-If the telemetry is exposed through a public API, authentication and access controls should be added. A public unauthenticated endpoint could allow people outside the store to view trolley information.
-
-Only data needed for operating and monitoring the trolley system should be collected.
+This would allow trolley locations, battery levels, basket weights and warnings to be monitored through a web application.
 
 ## Possible Improvements
 
-Possible future improvements include:
+Future improvements could include:
 
 - Sending live telemetry to the Flask API
-- Displaying trolley data on the shopping website
+- Displaying trolley positions on the shopping website
 - Storing telemetry in a cloud database
-- Adding timestamps to every reading
-- Adding charging stations
-- Making low-battery trolleys navigate to a charging station
+- Adding timestamps
 - Adding collision avoidance
-- Preventing trolleys from leaving the store map
-- Connecting basket weight to products in the customer's basket
-- Adding error handling for invalid target coordinates
-- Showing live trolley locations on a dashboard
-- Adding authentication to the telemetry API
+- Automatically sending low-battery trolleys to a charging station
+- Adding authentication to protect the telemetry API
+
+## Responsible Use
+
+The simulator only generates trolley data and does not collect personal customer information.
+
+If the telemetry is exposed through a public API, authentication should be added to prevent unauthorised access.
 
 ## Conclusion
 
-This project demonstrates how Python can be used to simulate telemetry from smart shopping trolleys.
-
-It combines object-oriented programming, random data generation, JSON output, navigation mathematics, file storage, battery monitoring and data visualisation.
-
-The completed simulator can:
-
-- Simulate several smart trolleys
-- Generate speed and basket-weight readings
-- Update trolley positions
-- Steer a trolley towards `(6, 8)`
-- Stop the trolley when it arrives
-- Store telemetry records
-- Detect low battery levels
-- Plot the routes followed by the trolley fleet
-
-The simulator extends the Smart Shopping Assistant from a shopping website into a wider smart-store system.
+This project demonstrates how Python can simulate smart trolley telemetry, navigation, battery monitoring, data storage and path visualisation. It extends the Smart Shopping Assistant into a wider smart-store system.

@@ -117,7 +117,7 @@ The telemetry could allow store staff to monitor:
 
 ## Deployment
 
-The wider Smart Shopping Assistant project uses a Flask API deployed through Render.
+The wider Smart Shopping Assistant project (Smart Shopping Assistant Repository) uses a Flask API deployed through Render.
 
 The Render start command is:
 

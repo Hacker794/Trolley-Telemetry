@@ -1,4 +1,5 @@
 import random, json, math
+import matplotlib.pyplot as plt
 
 class Trolley:
     def __init__(self, trolley_id):
@@ -26,6 +27,8 @@ class Trolley:
             self.basket_kg + basket_change
         )
 
+        low_battery = self.battery < 20
+
         return {
             "id": self.id,
             "x": round(self.x, 2),
@@ -33,7 +36,8 @@ class Trolley:
             "speed": round(speed, 2),
             "heading": round(self.heading, 2),
             "battery": round(self.battery, 1),
-            "basket_kg": round(self.basket_kg, 2)
+            "basket_kg": round(self.basket_kg, 2),
+            "low_battery": low_battery
         }
 
     def navigate_to(

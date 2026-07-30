@@ -117,115 +117,116 @@ class Trolley:
         }
 
 
-# Test navigation to (6, 8)
+if __name__ == "__main__":
 
-trolley = Trolley(1)
+    trolley = Trolley(1)
 
-target_x = 6
-target_y = 8
+    target_x = 6
+    target_y = 8
 
-while True:
-    result = trolley.navigate_to(
-        target_x,
-        target_y,
-        speed=1.0
+    while True:
+        result = trolley.navigate_to(
+            target_x,
+            target_y,
+            speed=1.0
+        )
+
+        print(json.dumps(result))
+
+        if result["status"] == "arrived":
+            break
+
+    print(
+        "Final position:",
+        trolley.x,
+        trolley.y
     )
 
-    print(json.dumps(result))
 
-    if result["status"] == "arrived":
-        break
+    # Test random fleet telemetry
 
-print(
-    "Final position:",
-    trolley.x,
-    trolley.y
-)
+    # Create a fleet of three trolleys
+    fleet = [Trolley(i) for i in range(3)]
 
+    # Set one battery below 20% so we can test the alert
+    fleet[0].battery = 19.5
 
-# Test random fleet telemetry
-
-# Create a fleet of three trolleys
-fleet = [Trolley(i) for i in range(3)]
-
-# Set one battery below 20% so we can test the alert
-fleet[0].battery = 19.5
-
-# Store the x and y positions for each trolley
-paths = {
-    trolley.id: {
-        "x": [trolley.x],
-        "y": [trolley.y]
+    # Store the x and y positions for each trolley
+    paths = {
+        trolley.id: {
+            "x": [trolley.x],
+            "y": [trolley.y]
+        }
+        for trolley in fleet
     }
-    for trolley in fleet
-}
+    
 
-# Clear any old telemetry before starting
-with open("telemetry_data.jsonl", "w") as file:
-    pass
+    # Clear any old telemetry before starting
+    with open("telemetry_data.jsonl", "w") as file:
+        pass
 
-# Run the fleet simulation
-for _ in range(20):
-    for trolley in fleet:
-        telemetry = trolley.step()
+    # Run the fleet simulation
+    for _ in range(20):
+        for trolley in fleet:
+            telemetry = trolley.step()
 
-        # Print the JSON telemetry
-        print(json.dumps(telemetry))
+            # Print the JSON telemetry
+            print(json.dumps(telemetry))
 
-        # Store each telemetry record in a file
-        with open("telemetry_data.jsonl", "a") as file:
-            file.write(json.dumps(telemetry) + "\n")
+            # Store each telemetry record in a file
+            with open("telemetry_data.jsonl", "a") as file:
+                file.write(json.dumps(telemetry) + "\n")
 
-        # Store positions for plotting
-        paths[trolley.id]["x"].append(trolley.x)
-        paths[trolley.id]["y"].append(trolley.y)
+            # Store positions for plotting
+            paths[trolley.id]["x"].append(trolley.x)
+            paths[trolley.id]["y"].append(trolley.y)
 
-        # Display a low-battery warning
-        if telemetry["low_battery"]:
-            print(
-                f"WARNING: Trolley {trolley.id} "
-                f"has low battery: {telemetry['battery']}%"
-            )
+            # Display a low-battery warning
+            if telemetry["low_battery"]:
+                print(
+                    f"WARNING: Trolley {trolley.id} "
+                    f"has low battery: {telemetry['battery']}%"
+                )
 
-# Plot the path followed by each trolley
-for trolley_id, positions in paths.items():
-    plt.plot(
-        positions["x"],
-        positions["y"],
-        marker="o",
-        label=f"Trolley {trolley_id}"
+    # Plot the path followed by each trolley
+    for trolley_id, positions in paths.items():
+        plt.plot(
+            positions["x"],
+            positions["y"],
+            marker="o",
+            label=f"Trolley {trolley_id}"
+        )
+
+    plt.xlabel("X position")
+    plt.ylabel("Y position")
+    plt.title("Smart Trolley Fleet Paths")
+    plt.legend()
+    plt.grid(True)
+    plt.axis("equal")
+
+    # Save the chart as an image
+    plt.savefig("fleet_paths.png")
+
+    # Display the chart
+    plt.show()
+
+    # Required navigation maths
+
+    dx = 6
+    dy = 8
+
+    distance = math.hypot(dx, dy)
+    heading = math.atan2(dy, dx)
+
+    print(
+        round(distance, 2),
+        "distance units"
     )
 
-plt.xlabel("X position")
-plt.ylabel("Y position")
-plt.title("Smart Trolley Fleet Paths")
-plt.legend()
-plt.grid(True)
-plt.axis("equal")
-
-# Save the chart as an image
-plt.savefig("fleet_paths.png")
-
-# Display the chart
-plt.show()
-
-# Required navigation maths
-
-dx = 6
-dy = 8
-
-distance = math.hypot(dx, dy)
-heading = math.atan2(dy, dx)
-
-print(
-    round(distance, 2),
-    "distance units"
-)
-
-print(
-    round(
-        math.degrees(heading),
-        1
-    ),
-    "degrees"
-)
+    print(
+        round(
+            math.degrees(heading),
+            1
+        ),
+        "degrees"
+    )
